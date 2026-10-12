@@ -29,6 +29,21 @@ The declaration is checked against the elaborated design, not against what we be
 port name that does not exist, a prefix that matches nothing, or a parameter whose
 elaborated value is not what we asked for each fail with their own check number.
 
+## The A extension
+
+Upstream is RV32IMC. `hwsrc/picorv32a.v` is that core, unmodified, with `hwsrc/picorv32_pcpi_atomics.v` on its PCPI port, which adds Zalrsc and Zaamo: `lr.w`, `sc.w` and the nine `amo*.w`. PCPI has no memory port, so the coprocessor brings its own and the wrapper puts it on the core's; the coprocessor runs while the core waits on PCPI and its port is idle.
+
+`LOCAL_RESERVATION` says where the reservation lives. At 1 it is inside the coprocessor, for a system where this core is the only master. At 0 it is on the bus, for memory shared with other masters: the accesses go out marked `mem_excl`, `mem_exokay` reports whether an exclusive write was performed, and an AMO whose write was refused starts over from its read. A misaligned address is left unanswered, so the core takes its illegal-instruction trap.
+
+```console
+$ ran run picorv32 atomics
+预留在核这一侧：PASS …
+预留在总线那一头：PASS …
+原子指令两种预留都过，三处埋错都红
+```
+
+The test is `htest/atomics/test.S`: every instruction, the register overlaps a compiler emits (`rd` = `rs2`, as in GCC's atomic exchange), `sc.w` failing for each of its reasons, and an AMO whose write the bus refuses once.
+
 ## Testing
 
 Upstream's own `testbench_ez` runs at **every point of the parameter matrix** — 29 distinct

@@ -212,6 +212,7 @@ test:
     - third_party/picorv32/testbench_ez.v
     - third_party/picorv32/picorv32.v
     dut: testbench.uut
+  - { name: atomics, task: atomics, timeout: 600 }
   # 地址类参数取两端没有意义：复位地址设成全一，取指第一拍就飞了。
   # 它们照样是旋钮，只是不进派生矩阵
   noarea:
@@ -226,6 +227,10 @@ tasks:
   upstream:
     run: make -C third_party/picorv32 test_ez
     desc: 跑上游自己的 testbench_ez
+  atomics:
+    desc: picorv32a（上游的核加补 A 扩展的协处理器）逐条核对原子指令，预留在核这一侧与在总线那一头各跑一遍，三处埋错都要红
+    run: bash htest/atomics.sh {{out}}
+    timeout: 600
 targets:
   foreign:
     driver: foreign
