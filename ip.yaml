@@ -13,7 +13,7 @@ identity:
   - riscv
   ip_family: picorv32
   integration_profile: []
-  maturity: planned
+  maturity: simulated
 contract:
   version: 1
   ctrl:
